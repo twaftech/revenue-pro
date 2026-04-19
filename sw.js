@@ -1,6 +1,6 @@
 const CACHE_NAME = 'creator-revenue-pro-v1';
 const ASSETS = [
-  './creator-revenue-pro.html',
+  './index.html',
   './manifest.json',
   'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap'
 ];
