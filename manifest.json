@@ -2,7 +2,7 @@
   "name": "index",
   "short_name": "Revenue Pro",
   "description": "YouTube RPM calculator and Ethiopian calendar converter",
-  "start_url": "./creator-revenue-pro.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#030712",
