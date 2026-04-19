@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Revenue Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00d2ff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Revenue Pro">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        :root {
+            --accent: #00d2ff;
+            --accent-secondary: #0066ff;
+            --bg-deep: #030712;
+            --card-glass: rgba(1, 1, 1, 0.8);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-secondary: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-deep);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── BG ORBS ── */
+        .bg-glow-container { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+        .circle { position:absolute; border-radius:50%; filter:blur(100px); opacity:0.4; will-change:transform; }
+        .c1 { width:500px; height:500px; background:var(--accent-secondary); top:10%; left:10%; animation:float-1 25s infinite linear; }
+        .c2 { width:400px; height:400px; background:var(--accent); bottom:15%; right:15%; animation:float-2 30s infinite linear; }
+        @keyframes float-1 {
+            0%   { transform:translate(0,0) rotate(0deg) scale(1); }
+            33%  { transform:translate(150px,100px) rotate(120deg) scale(1.2); }
+            66%  { transform:translate(-50px,200px) rotate(240deg) scale(0.9); }
+            100% { transform:translate(0,0) rotate(360deg) scale(1); }
+        }
+        @keyframes float-2 {
+            0%   { transform:translate(0,0) scale(1); }
+            50%  { transform:translate(-200px,-150px) scale(1.3); }
+            100% { transform:translate(0,0) scale(1); }
+        }
+
+        /* ── MOUSE GLOW ── */
+        #mouse-glow {
+            position:fixed; top:0; left:0; width:200px; height:200px;
+            background:radial-gradient(circle, rgba(87,160,177,0.08) 0%, transparent 75%);
+            border-radius:50%; pointer-events:none; transform:translate(-50%,-50%); z-index:1;
+        }
+
+        /* ── TOP NAV ── */
+        .top-nav {
+            display:flex; gap:10px; margin-bottom:40px; z-index:20; position:relative;
+            background:rgba(255,255,255,0.04); border:1px solid var(--border-light);
+            border-radius:24px; padding:6px;
+        }
+        .nav-btn {
+            padding:12px 20px; border-radius:20px; border:none; background:transparent;
+            color:var(--text-secondary); cursor:pointer; font-family:'Inter',sans-serif;
+            font-weight:600; font-size:13px; transition:all 0.25s ease;
+        }
+        .nav-btn:hover { color:white; background:rgba(255,255,255,0.06); }
+        .nav-btn.active { background:var(--accent); color:#000; box-shadow:0 0 20px rgba(0,210,255,0.3); }
+
+        /* ── CARD ── */
+        .calculator-card {
+            width:420px; padding:45px;
+            background:var(--card-glass);
+            backdrop-filter:blur(60px); -webkit-backdrop-filter:blur(60px);
+            border:1px solid var(--border-light); border-radius:40px;
+            box-shadow:0 50px 100px rgba(0,0,0,0.8); z-index:10; position:relative;
+        }
+        .card-title {
+            font-size:0.8rem; font-weight:700; letter-spacing:4px;
+            text-transform:uppercase; text-align:center; margin-bottom:40px;
+            color:var(--text-secondary); opacity:0.7;
+        }
+
+        /* ── TABS ── */
+        .tab { display:none; }
+        .tab.active { display:block; }
+
+        /* ── FIELDS ── */
+        .field { margin-bottom:25px; }
+        label {
+            font-size:11px; font-weight:700; color:var(--text-secondary);
+            text-transform:uppercase; letter-spacing:1px;
+            display:block; margin-bottom:12px; padding-left:5px;
+        }
+        .input-container { position:relative; display:flex; align-items:center; }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+        input[type=number] { -moz-appearance:textfield; }
+
+        input {
+            width:100%; background:rgba(0,0,0,0.35); border:1px solid var(--border-light);
+            padding:18px 24px; border-radius:18px; color:#fff;
+            font-family:'Inter',sans-serif; font-size:18px; font-weight:600;
+            outline:none; transition:0.3s;
+        }
+        input:focus { border-color:var(--accent); background:rgba(0,0,0,0.5); box-shadow:0 0 40px rgba(0,210,255,0.1); }
+        input.with-steppers { padding-right:105px; }
+
+        /* ── CUSTOM DROPDOWN ── */
+        .custom-select { position:relative; width:100%; user-select:none; }
+
+        .cs-trigger {
+            width:100%; background:rgba(0,0,0,0.35); border:1px solid var(--border-light);
+            padding:18px 20px 18px 24px; border-radius:18px; color:#fff;
+            font-family:'Inter',sans-serif; font-size:16px; font-weight:600;
+            cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+            transition:0.3s; gap:12px;
+        }
+        .cs-trigger:hover,
+        .custom-select.open .cs-trigger {
+            border-color:var(--accent);
+            background:rgba(0,0,0,0.5);
+            box-shadow:0 0 40px rgba(0,210,255,0.1);
+        }
+
+        .cs-arrow {
+            flex-shrink:0; display:flex; align-items:center; justify-content:center;
+            transition:transform 0.25s ease;
+        }
+        .custom-select.open .cs-arrow { transform:rotate(180deg); }
+        .cs-arrow svg { width:16px; height:16px; fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+
+        .cs-options {
+            position:absolute; top:calc(100% + 8px); left:0; right:0;
+            background:rgba(8,12,24,0.98);
+            backdrop-filter:blur(40px); -webkit-backdrop-filter:blur(40px);
+            border:1px solid var(--border-light); border-radius:18px;
+            overflow:hidden; z-index:200;
+            opacity:0; transform:translateY(-8px); pointer-events:none;
+            transition:opacity 0.2s ease, transform 0.2s ease;
+            box-shadow:0 24px 60px rgba(0,0,0,0.7);
+        }
+        .custom-select.open .cs-options {
+            opacity:1; transform:translateY(0); pointer-events:all;
+        }
+
+        .cs-option {
+            padding:16px 24px; font-size:15px; font-weight:600;
+            color:var(--text-secondary); cursor:pointer;
+            display:flex; align-items:center; gap:10px;
+            transition:background 0.15s ease, color 0.15s ease;
+        }
+        .cs-option:not(:last-child) { border-bottom:1px solid rgba(255,255,255,0.06); }
+        .cs-option:hover { background:rgba(0,210,255,0.08); color:#fff; }
+        .cs-option.selected { color:var(--accent); background:rgba(0,210,255,0.07); }
+
+        .cs-dot {
+            width:7px; height:7px; border-radius:50%;
+            background:var(--accent); flex-shrink:0;
+            opacity:0; transition:opacity 0.15s;
+        }
+        .cs-option.selected .cs-dot { opacity:1; }
+
+        /* ── STEPPERS ── */
+        .stepper-controls { position:absolute; right:12px; display:flex; gap:8px; }
+        .step-btn {
+            width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+            background:rgba(255,255,255,0.05); border:1px solid var(--border-light);
+            border-radius:10px; cursor:pointer;
+            transition:all 0.2s cubic-bezier(0.4,0,0.2,1); flex-shrink:0;
+        }
+        .step-btn svg { width:14px; height:14px; fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; }
+        .step-btn:hover { background:var(--accent); border-color:var(--accent); transform:scale(1.1); }
+        .step-btn:hover svg { stroke:#000; }
+
+        /* ── DATE ROW ── */
+        .date-row { display:grid; grid-template-columns:1fr 1fr 1.4fr; gap:8px; }
+        .date-row input { font-size:15px; padding:16px 10px; text-align:center; }
+
+        /* ── RESULT ── */
+        .display-screen {
+            margin-top:20px; padding:35px 10px;
+            background:linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+            border-radius:30px; border:1px solid var(--border-light); text-align:center;
+        }
+        .main-value {
+            font-size:3.2rem; font-weight:800; letter-spacing:-2px;
+            background:linear-gradient(to bottom, #fff, #d3eeff);
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+            min-height:50px;
+        }
+        .main-value.date-result {
+            font-size:1.85rem; letter-spacing:-0.5px; line-height:1.35;
+            font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+            font-weight: 600;
+        }
+        /* Override back to Inter when showing a Gregorian result */
+        .main-value.date-result.gregorian-result {
+            font-family: 'Inter', sans-serif;
+        }
+        .sub-text { color:var(--text-secondary); font-size:13px; margin-top:5px; letter-spacing:1px; }
+    </style>
+</head>
+<body>
+
+<div id="mouse-glow"></div>
+<div class="bg-glow-container">
+    <div class="circle c1"></div>
+    <div class="circle c2"></div>
+</div>
+
+<!-- TOP NAV -->
+<div class="top-nav">
+    <button class="nav-btn active" onclick="switchTab('rpm', this)">RPM Calculator</button>
+    <button class="nav-btn" onclick="switchTab('calendar', this)">Calendar Converter</button>
+</div>
+
+<!-- CARD -->
+<div class="calculator-card">
+
+    <!-- TAB 1: RPM CALCULATOR -->
+    <div id="tab-rpm" class="tab active">
+        <div class="card-title">YT Revenue Calculator</div>
+
+        <div class="field">
+            <label>Total Views</label>
+            <div class="input-container">
+                <input type="text" id="views" class="with-steppers" value="1,000,000" oninput="formatAndCalc()">
+                <div class="stepper-controls">
+                    <button class="step-btn" onclick="adjustValue('views', -10000)">
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+                    </button>
+                    <button class="step-btn" onclick="adjustValue('views', 10000)">
+                        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="field">
+            <label>RPM (Net)</label>
+            <div class="input-container">
+                <input type="number" id="rpm" class="with-steppers" value="4.50" step="0.1" min="0" oninput="calculate()">
+                <div class="stepper-controls">
+                    <button class="step-btn" onclick="adjustValue('rpm', -0.5)">
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+                    </button>
+                    <button class="step-btn" onclick="adjustValue('rpm', 0.5)">
+                        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="display-screen">
+            <div class="main-value" id="totalResult">$4,500.00</div>
+            <div class="sub-text">Estimated Payout</div>
+        </div>
+    </div>
+
+    <!-- TAB 2: CALENDAR CONVERTER -->
+    <div id="tab-calendar" class="tab">
+        <div class="card-title">Calendar Converter</div>
+
+        <div class="field">
+            <label>Direction</label>
+            <div class="custom-select" id="dirSelect">
+                <div class="cs-trigger" onclick="toggleSelect()">
+                    <span id="dirLabel">Gregorian → Ethiopian</span>
+                    <div class="cs-arrow">
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+                <div class="cs-options">
+                    <div class="cs-option selected" data-value="gregToEth" onclick="selectOption(this)">
+                        <span class="cs-dot"></span>
+                        <span>Gregorian → Ethiopian</span>
+                    </div>
+                    <div class="cs-option" data-value="ethToGreg" onclick="selectOption(this)">
+                        <span class="cs-dot"></span>
+                        <span>Ethiopian → Gregorian</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="calendar-inputs"></div>
+
+        <div class="display-screen">
+            <div class="main-value date-result" id="convertedResult">—</div>
+            <div class="sub-text" id="convertedLabel">Converted Date</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    /* ── MOUSE GLOW ── */
+    const glow = document.getElementById('mouse-glow');
+    window.addEventListener('mousemove', e => {
+        glow.style.left = e.clientX + 'px';
+        glow.style.top  = e.clientY + 'px';
+    });
+
+    /* ── CLOSE DROPDOWN ON OUTSIDE CLICK ── */
+    document.addEventListener('click', e => {
+        if (!e.target.closest('#dirSelect')) {
+            document.getElementById('dirSelect')?.classList.remove('open');
+        }
+    });
+
+    /* ── CUSTOM SELECT ── */
+    let currentDir = 'gregToEth';
+
+    function toggleSelect() {
+        document.getElementById('dirSelect').classList.toggle('open');
+    }
+
+    function selectOption(el) {
+        currentDir = el.dataset.value;
+        document.getElementById('dirLabel').textContent = el.querySelector('span:last-child').textContent;
+        document.querySelectorAll('.cs-option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById('dirSelect').classList.remove('open');
+        renderCalendarInputs();
+    }
+
+    /* ── TAB SWITCHER ── */
+    function switchTab(name, btn) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    /* ── RPM CALCULATOR ── */
+    function adjustValue(id, amount) {
+        const input = document.getElementById(id);
+        let val = parseFloat(input.value.replace(/,/g, '')) || 0;
+        val = Math.max(0, val + amount);
+        input.value = (id === 'views') ? val.toLocaleString() : val.toFixed(2);
+        calculate();
+    }
+    function formatAndCalc() {
+        const input = document.getElementById('views');
+        let raw = input.value.replace(/[^0-9]/g, '');
+        if (raw) input.value = parseInt(raw).toLocaleString();
+        calculate();
+    }
+    function calculate() {
+        const views = parseFloat(document.getElementById('views').value.replace(/,/g, '')) || 0;
+        const rpm   = parseFloat(document.getElementById('rpm').value) || 0;
+        document.getElementById('totalResult').innerText =
+            new Intl.NumberFormat('en-US', { style:'currency', currency:'USD' }).format((views/1000)*rpm);
+    }
+    calculate();
+
+    /* ──────────────────────────────────────────────
+       ETHIOPIAN ↔ GREGORIAN CALENDAR CONVERSION
+       Ethiopian epoch: Meskerem 1, 1 AM = JDN 1724221
+    ────────────────────────────────────────────── */
+
+    const ETH_EPOCH = 1724221;
+
+    /* Ethiopian month names in Geez (Ethiopic) script — rendered with Noto Sans Ethiopic */
+    const ETH_MONTHS_GEEZ = [
+        'መስከረም',   // 1  Meskerem
+        'ጥቅምት',    // 2  Tikimt
+        'ህዳር',     // 3  Hidar
+        'ታህሳስ',    // 4  Tahsas
+        'ጥር',      // 5  Tir
+        'የካቲት',    // 6  Yekatit
+        'መጋቢት',    // 7  Megabit
+        'ሚያዚያ',    // 8  Miazia
+        'ግንቦት',    // 9  Ginbot
+        'ሰኔ',      // 10 Sene
+        'ሐምሌ',     // 11 Hamle
+        'ነሐሴ',     // 12 Nehase
+        'ጳጉሜ'      // 13 Pagume
+    ];
+
+    const GRG_MONTHS = ['January','February','March','April','May','June',
+                        'July','August','September','October','November','December'];
+
+    /* Gregorian → JDN */
+    function gregToJDN(y, m, d) {
+        const a  = Math.floor((14 - m) / 12);
+        const yr = y + 4800 - a;
+        const mo = m + 12 * a - 3;
+        return d + Math.floor((153*mo+2)/5) + 365*yr + Math.floor(yr/4) - Math.floor(yr/100) + Math.floor(yr/400) - 32045;
+    }
+
+    /* JDN → Gregorian */
+    function jdnToGreg(jdn) {
+        const a = jdn + 32044;
+        const b = Math.floor((4*a+3)/146097);
+        const c = a - Math.floor(146097*b/4);
+        const d = Math.floor((4*c+3)/1461);
+        const e = c - Math.floor(1461*d/4);
+        const m = Math.floor((5*e+2)/153);
+        return {
+            day:   e - Math.floor((153*m+2)/5) + 1,
+            month: m + 3 - 12*Math.floor(m/10),
+            year:  100*b + d - 4800 + Math.floor(m/10)
+        };
+    }
+
+    /* Ethiopian → JDN */
+    function ethToJDN(eY, eM, eD) {
+        return ETH_EPOCH + 365*(eY-1) + Math.floor(eY/4) + (eM-1)*30 + (eD-1);
+    }
+
+    /* JDN → Ethiopian */
+    function jdnToEth(jdn) {
+        const diff      = jdn - ETH_EPOCH;
+        const fourYears = Math.floor(diff / 1461);
+        const remaining = diff % 1461;
+        const extraYear = Math.min(Math.floor(remaining / 365), 3);
+        const ethYear   = fourYears * 4 + extraYear + 1;
+        const dayOfYear = remaining - extraYear * 365 + 1;
+        const ethMonth  = Math.ceil(dayOfYear / 30);
+        const ethDay    = dayOfYear - (ethMonth - 1) * 30;
+        return { day: ethDay, month: ethMonth, year: ethYear };
+    }
+
+    /* Ordinal suffix for Gregorian day */
+    function sfx(n) {
+        if (n >= 11 && n <= 13) return 'th';
+        return (['th','st','nd','rd'])[Math.min(n % 10, 3)] || 'th';
+    }
+
+    /* ── RENDER CALENDAR INPUTS ── */
+    function renderCalendarInputs() {
+        const container = document.getElementById('calendar-inputs');
+        const resultEl  = document.getElementById('convertedResult');
+        resultEl.innerText = '—';
+        resultEl.classList.remove('gregorian-result');
+        document.getElementById('convertedLabel').innerText = 'Converted Date';
+
+        if (currentDir === 'gregToEth') {
+            container.innerHTML = `
+                <div class="field">
+                    <label>Gregorian Date</label>
+                    <input type="date" id="gregInput" oninput="convertDate()" style="width:100%;">
+                </div>`;
+            const t = new Date();
+            document.getElementById('gregInput').value =
+                `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+        } else {
+            container.innerHTML = `
+                <div class="field">
+                    <label>Ethiopian Date (Day / Month / Year)</label>
+                    <div class="date-row">
+                        <input type="number" id="ethDay"   placeholder="Day"  min="1" max="30" oninput="convertDate()">
+                        <input type="number" id="ethMonth" placeholder="Mon"  min="1" max="13" oninput="convertDate()">
+                        <input type="number" id="ethYear"  placeholder="Year" min="1"          oninput="convertDate()">
+                    </div>
+                </div>`;
+        }
+        convertDate();
+    }
+
+    /* ── CONVERT ── */
+    function convertDate() {
+        const resultEl = document.getElementById('convertedResult');
+        const labelEl  = document.getElementById('convertedLabel');
+
+        try {
+            if (currentDir === 'gregToEth') {
+                const inp = document.getElementById('gregInput');
+                if (!inp || !inp.value) { resultEl.innerText = '—'; return; }
+                const [y, m, d] = inp.value.split('-').map(Number);
+                const eth = jdnToEth(gregToJDN(y, m, d));
+                if (eth.month < 1 || eth.month > 13 || eth.day < 1) {
+                    resultEl.innerText = 'Out of range'; return;
+                }
+                /* Noto Sans Ethiopic renders the Geez month name */
+                resultEl.classList.remove('gregorian-result');
+                resultEl.innerText = `${eth.day} ${ETH_MONTHS_GEEZ[eth.month - 1]} ${eth.year}`;
+                labelEl.innerText  = 'Ethiopian Calendar Date';
+
+            } else {
+                const eD = parseInt(document.getElementById('ethDay')?.value)   || 0;
+                const eM = parseInt(document.getElementById('ethMonth')?.value) || 0;
+                const eY = parseInt(document.getElementById('ethYear')?.value)  || 0;
+                if (!eD || !eM || !eY) { resultEl.innerText = '—'; return; }
+                if (eM < 1 || eM > 13 || eD < 1 || eD > 30) {
+                    resultEl.innerText = 'Invalid date'; return;
+                }
+                const greg = jdnToGreg(ethToJDN(eY, eM, eD));
+                /* Switch back to Inter for the Latin Gregorian result */
+                resultEl.classList.add('gregorian-result');
+                resultEl.innerText = `${greg.day}${sfx(greg.day)} ${GRG_MONTHS[greg.month-1]} ${greg.year}`;
+                labelEl.innerText  = 'Gregorian Calendar Date';
+            }
+        } catch(err) {
+            resultEl.innerText = 'Error';
+        }
+    }
+
+    renderCalendarInputs();
+
+    /* ── PWA: REGISTER SERVICE WORKER ── */
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('SW registered:', reg.scope))
+                .catch(err => console.warn('SW registration failed:', err));
+        });
+    }
+</script>
+</body>
+</html>
